@@ -5,6 +5,7 @@
 	"mixins": [
 		"PlayerMixin",
 		"ServerPlayerMixin",
+		"shared.EntityAccessor",
 		"shared.EntityMixin",
 		"shared.RideCommandMixin"
 	],
