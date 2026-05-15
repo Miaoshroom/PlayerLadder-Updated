@@ -21,7 +21,7 @@ public final class ProjectileUtilMixin {
 
     @Inject(method = "getEntityHitResult(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;D)Lnet/minecraft/world/phys/EntityHitResult;",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;contains(Lnet/minecraft/world/phys/Vec3;)Z", shift = At.Shift.AFTER))
-    private static void playerladder$saveOldValue(Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, double d, CallbackInfoReturnable<EntityHitResult> cir, @Local(ordinal = 1) Entity entity2, @Share("entity2") LocalRef<Entity> entity2Ref) {
+    private static void playerladder$saveOldValue(Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, double d, CallbackInfoReturnable<EntityHitResult> cir, @Local(ordinal = 2) Entity entity2, @Share("entity2") LocalRef<Entity> entity2Ref) {
         if(PlayerLadder.config().client.allowInteractions && entity2 != null) {
             entity2Ref.set(entity2);
         }

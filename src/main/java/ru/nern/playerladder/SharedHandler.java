@@ -1,10 +1,11 @@
 package ru.nern.playerladder;
 
 import com.google.common.collect.Sets;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
@@ -66,22 +67,22 @@ public class SharedHandler {
 
         return config().server.interactWithAnyLiving &&
                 !entityTypesToExclude.contains(entity.getType()) &&
-                entityTagsToExclude.stream().noneMatch(tag -> entity.getType().is(tag));
+                entityTagsToExclude.stream().noneMatch(tag -> BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entity.getType()).is(tag));
     }
 
     public static void onMount(Entity vehicle, Entity passenger) {
-        if(!vehicle.level().isClientSide && vehicle instanceof Player) {
+        if(!vehicle.level().isClientSide() && vehicle instanceof Player) {
             ((ServerPlayer)vehicle).connection.send(new ClientboundSetPassengersPacket(vehicle));
         }
     }
 
     public static void onDismount(Entity vehicle) {
-        if(!vehicle.level().isClientSide && vehicle instanceof Player)
+        if(!vehicle.level().isClientSide() && vehicle instanceof Player)
             ((ServerPlayer) vehicle).connection.send(new ClientboundSetPassengersPacket(vehicle));
     }
 
     public static void onPlayerTick(Player player) {
-        if(!player.level().isClientSide && player.onGround() && player.isVehicle() && player.isCrouching())
+        if(!player.level().isClientSide() && player.onGround() && player.isVehicle() && player.isCrouching())
             player.getFirstPassenger().stopRiding();
     }
 
@@ -99,14 +100,14 @@ public class SharedHandler {
         try {
             Optional<EntityType<?>> type = EntityType.byString(entity);
             type.ifPresent(entityTypesToExclude::add);
-        } catch (ResourceLocationException ignored) {}
+        } catch (IdentifierException ignored) {}
     }
 
     private static void addExcludedEntityTag(String tag) {
         try {
-            TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.parse(tag.substring(1)));
+            TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, Identifier.parse(tag.substring(1)));
             entityTagsToExclude.add(tagKey);
-        } catch (ResourceLocationException ignored) {}
+        } catch (IdentifierException ignored) {}
     }
 
     public static void setExcludedEntries(List<String> entries) {
